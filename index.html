@@ -48,7 +48,7 @@ h1 .media{background:linear-gradient(90deg,var(--violet),var(--pink));-webkit-ba
 @media(min-width:920px){.grid{grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);align-items:start}
   .stage-col{position:sticky;top:14px}}
 .stage{background:#000;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 34px rgba(123,47,247,.28)}
-canvas{display:block;width:100%;aspect-ratio:16/9;background:#030208;transform:translateZ(0);will-change:transform}
+canvas{display:block;width:100%;aspect-ratio:16/9;background:#030208}
 .stage-bar{display:flex;gap:10px;flex-wrap:wrap;padding:12px;background:var(--panel)}
 .btn-cam{flex:1 1 200px;background:linear-gradient(90deg,var(--violet),var(--pink));color:#fff;box-shadow:0 0 18px rgba(255,46,166,.35);font-size:18px;padding:12px 16px}
 .btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line);padding:12px 16px}
@@ -94,6 +94,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.55}
 .mode-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 12px 0;background:var(--panel)}
 .btn-mode{background:var(--panel2);color:var(--muted);border:1px solid var(--line);font-size:18px;padding:12px 8px}
 .btn-mode[aria-pressed="true"]{background:linear-gradient(90deg,var(--violet),var(--pink));color:#fff;border-color:var(--pink);box-shadow:0 0 16px rgba(255,46,166,.4)}
+.smooth-hint{background:var(--panel);color:var(--muted);margin:0;padding:8px 14px 2px;font-size:14.5px;line-height:1.55;text-align:center}
 .btn-upload{flex:1 1 220px;background:linear-gradient(90deg,var(--violet),var(--pink));color:#fff;box-shadow:0 0 18px rgba(255,46,166,.4);font-size:20px;padding:14px 16px}
 .video-controls{margin-top:14px}
 .video-controls[hidden],.stage-bar[hidden],.rec-row[hidden]{display:none}
@@ -152,11 +153,16 @@ footer{color:var(--muted);text-align:center;margin-top:26px;font-size:14px;line-
   <div class="grid">
     <div class="stage-col">
       <section class="stage" aria-label="লাইভ প্রিভিউ">
-        <canvas id="stage" width="854" height="480"></canvas>
+        <canvas id="stage" width="640" height="360"></canvas>
         <div class="mode-row" role="group" aria-label="মোড বেছে নাও">
           <button class="btn-mode" id="modeCamBtn" type="button" aria-pressed="true">ক্যামেরা</button>
           <button class="btn-mode" id="modeVideoBtn" type="button" aria-pressed="false">ভিডিও বসাও</button>
         </div>
+        <div class="mode-row" role="group" aria-label="প্রিভিউ মোড বেছে নাও">
+          <button class="btn-mode" id="smoothBtn" type="button" aria-pressed="true">মসৃণ মোড</button>
+          <button class="btn-mode" id="clearBtn" type="button" aria-pressed="false">পরিষ্কার মোড</button>
+        </div>
+        <p class="smooth-hint" id="smoothHint">মসৃণ মোড চালু — ভিডিও ঠেকে ঠেকে চললে এটাই রাখো, একটানা চলবে। ডাউনলোডের ভিডিও সবসময় HD-তেই তৈরি হবে।</p>
         <div class="stage-bar" id="camBar">
           <button class="btn-cam" id="camBtn" type="button">ক্যামেরা চালু করো</button>
           <button class="btn-ghost" id="flipBtn" type="button" disabled>সামনে / পিছনের ক্যামেরা</button>
@@ -315,7 +321,7 @@ footer{color:var(--muted);text-align:center;margin-top:26px;font-size:14px;line-
     <div class="step"><div class="n">৩</div><h3>ভিডিও বানিয়ে ডাউনলোড করো</h3><p>ক্যামেরা মোডে রেকর্ড করো, ভিডিও মোডে “এডিট করা ভিডিও বানাও” চাপো। তৈরি ভিডিওটা ডাউনলোড করে Facebook পেজে পোস্ট করতে পারবে।</p></div>
   </section>
 
-  <footer>Velora Media Live — সবকিছু তোমার ফোনেই চলছে, ভিডিও কোথাও আপলোড হয় না।<br>ভালো লাইভের জন্য শক্ত ইন্টারনেট লাগবে, নাহলে ভিডিও আটকে যাবে। প্রিভিউ স্মুথ রাখতে হালকা মাপে চলে — ডাউনলোডের ভিডিও HD-তেই তৈরি হয়।</footer>
+  <footer>Velora Media Live — সবকিছু তোমার ফোনেই চলছে, ভিডিও কোথাও আপলোড হয় না।<br>ভালো লাইভের জন্য শক্ত ইন্টারনেট লাগবে, নাহলে ভিডিও আটকে যাবে। ভিডিও ঠেকলে “মসৃণ মোড” রাখো, বেশি পরিষ্কার দেখতে চাইলে “পরিষ্কার মোড” — ডাউনলোডের ভিডিও সবসময় HD-তেই তৈরি হয়।</footer>
 </div>
 
 <script>
@@ -350,16 +356,18 @@ var logoImg=new Image(); logoImg.src='data:image/png;base64,iVBORw0KGgoAAAANSUhE
    and shadowBlur no longer run 60x/second. HD export still renders the
    same scene at 1920x1080, only while recording/exporting. */
 var previewScale=canvas.width/W;
+var previewMode='smooth'; /* 'smooth'=640x360 preview (default), 'clear'=960x540 */
 var stageVisible=true, lastFrameT=0, tickerOffset=0;
 var ui={headline:'',reporter:'',location:'',ad:'',tickerText:'',tickerWidth:1};
 var layers={preview:{scale:0},export:{scale:0}};
 function layerFor(slot,scale){
   var L=layers[slot];
-  if(L.scale!==scale){L.scale=scale;L.studio=null;L.staticOv=null;L.tickerStrip=null;L.staticDirty=true;L.tickerDirty=true;}
+  if(L.scale!==scale){L.scale=scale;L.studio=null;L.staticOv=null;L.tickerStrip=null;L.clock=null;L.pillOn=null;L.pillOff=null;L.staticDirty=true;L.tickerDirty=true;L.clockDirty=true;}
   return L;
 }
 function invalidateStatic(){layers.preview.staticDirty=true;layers.export.staticDirty=true;}
 function invalidateTicker(){layers.preview.tickerDirty=true;layers.export.tickerDirty=true;}
+function invalidateClock(){layers.preview.clockDirty=true;layers.export.clockDirty=true;}
 function readUi(){
   ui.headline=val('headline');ui.reporter=val('reporter');
   ui.location=val('location');ui.ad=val('adLine');
@@ -380,18 +388,35 @@ logoImg.onload=function(){invalidateStatic();};
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){
   updateTicker();invalidateStatic();
   layers.preview.studio=null;layers.export.studio=null;
+  layers.preview.pillOn=layers.preview.pillOff=layers.preview.clock=null;
+  layers.export.pillOn=layers.export.pillOff=layers.export.clock=null;
+  invalidateClock();
 });
 function fitPreviewCanvas(){
-  var cw=canvas.clientWidth||854;
-  var target=Math.max(854,Math.min(1280,Math.round(cw*1.3)));
-  target=Math.round(target/2)*2;
+  /* Backing store is capped by mode: smooth 640x360 (light, no stutter
+     on weak phones), clear 960x540 (sharper preview). On a phone screen
+     640 wide is already ~1.7x the CSS width, so text stays crisp; the
+     export canvas is separate and always HD. No layout reads per frame:
+     this runs only on load, resize and mode switch. */
+  var target=(previewMode==='clear')?960:640;
   if(canvas.width!==target){
     canvas.width=target;canvas.height=Math.round(target*9/16);
-    var L=layers.preview;L.studio=null;L.staticOv=null;L.tickerStrip=null;L.staticDirty=true;L.tickerDirty=true;
+    var L=layers.preview;L.studio=null;L.staticOv=null;L.tickerStrip=null;
+    L.clock=null;L.pillOn=null;L.pillOff=null;
+    L.staticDirty=true;L.tickerDirty=true;L.clockDirty=true;
   }
   previewScale=canvas.width/W;
   ctx.imageSmoothingEnabled=true;
-  try{ctx.imageSmoothingQuality='medium';}catch(e){}
+  try{ctx.imageSmoothingQuality=(previewMode==='clear')?'high':'medium';}catch(e){}
+}
+function setPreviewMode(m){
+  previewMode=m;
+  $('smoothBtn').setAttribute('aria-pressed',m==='smooth'?'true':'false');
+  $('clearBtn').setAttribute('aria-pressed',m==='clear'?'true':'false');
+  $('smoothHint').textContent=(m==='smooth')
+    ? 'মসৃণ মোড চালু — ভিডিও ঠেকে ঠেকে চললে এটাই রাখো, একটানা চলবে। ডাউনলোডের ভিডিও সবসময় HD-তেই তৈরি হবে।'
+    : 'পরিষ্কার মোড চালু — প্রিভিউ বেশি পরিষ্কার দেখাবে, তবে দুর্বল ফোনে ভিডিও ঠেকতে পারে। ঠেকলে মসৃণ মোডে ফিরে যাও। ডাউনলোড সবসময় HD-তেই হবে।';
+  fitPreviewCanvas();
 }
 fitPreviewCanvas();
 var resizeTimer=null;
@@ -511,12 +536,14 @@ function drawFileVideo(isExport){
     ctx.drawImage(fileVideo,(W-vw*s)/2,(H-vh*s)/2,vw*s,vh*s);
     ctx.restore();
   }else{
-    /* blurred fill without ctx.filter blur: shrink to a tiny canvas and
-       upscale — same soft backdrop at a fraction of the cost */
-    var bs=Math.max(160/vw,90/vh);
-    blurCtx.drawImage(fileVideo,(160-vw*bs)/2,(90-vh*bs)/2,vw*bs,vh*bs);
-    ctx.drawImage(blurCanvas,0,0,W,H);
-    ctx.fillStyle='rgba(5,2,16,0.45)';ctx.fillRect(0,0,W,H);
+    if(isExport){
+      /* blurred fill only in the HD export, never in the live preview */
+      var bs=Math.max(160/vw,90/vh);
+      blurCtx.drawImage(fileVideo,(160-vw*bs)/2,(90-vh*bs)/2,vw*bs,vh*bs);
+      ctx.drawImage(blurCanvas,0,0,W,H);
+      ctx.fillStyle='rgba(5,2,16,0.45)';ctx.fillRect(0,0,W,H);
+    }
+    /* preview: one direct drawImage on a plain dark backdrop */
     var s2=Math.min(W/vw,H/vh);
     ctx.save();
     if(isExport){try{ctx.filter=ENHANCE;}catch(e){}}
@@ -549,15 +576,6 @@ function drawStaticOverlay(){
     ctx.fillStyle='#e8232a';roundRect(28,26,168,54,12);ctx.fill();
     ctx.fillStyle='#fff';ctx.font='800 32px "Hind Siliguri",sans-serif';ctx.textAlign='left';
     ctx.fillText('LIVE',82,55);
-  }
-  if(showClock){
-    var clockY=liveBadge?108:52;
-    ctx.shadowColor='rgba(0,0,0,0.75)';ctx.shadowBlur=7;
-    ctx.font='700 27px "Hind Siliguri",sans-serif';ctx.fillStyle='#fff';ctx.textAlign='left';
-    ctx.fillText(clockText(),30,clockY);
-    ctx.font='600 23px "Hind Siliguri",sans-serif';ctx.fillStyle='#e9ddff';
-    ctx.fillText(dateText(),30,clockY+34);
-    ctx.shadowBlur=0;
   }
   var wmW=Math.round(W*0.15), wmX=W-18-wmW, wmY=16;
   ctx.save();
@@ -614,8 +632,29 @@ function drawStaticOverlay(){
   ctx.fillStyle='#fff';ctx.font='800 30px "Hind Siliguri",sans-serif';ctx.textAlign='center';
   ctx.fillText('সর্বশেষ',95,G.tickerY+G.tickerH/2+1);ctx.textAlign='left';
 }
-/* Only the moving bits, per frame: blinking LIVE dot, flashing breaking
-   pill, and the pre-rendered ticker strip sliding at constant speed. */
+/* Clock/date live on their own small layer, re-rendered once a second —
+   previously the whole static overlay (all Bengali text + shadows) was
+   re-rendered every second, which hitched playback once a second. */
+function drawClock(L,scale){
+  if(!showClock)return;
+  var clockY=liveBadge?108:52;
+  if(!L.clock||L.clockDirty){
+    renderLayer(L,'clock',scale,480,84,function(){
+      ctx.textBaseline='middle';ctx.textAlign='left';
+      ctx.shadowColor='rgba(0,0,0,0.75)';ctx.shadowBlur=7;
+      ctx.font='700 27px "Hind Siliguri",sans-serif';ctx.fillStyle='#fff';
+      ctx.fillText(clockText(),12,26);
+      ctx.font='600 23px "Hind Siliguri",sans-serif';ctx.fillStyle='#e9ddff';
+      ctx.fillText(dateText(),12,60);
+      ctx.shadowBlur=0;
+    });
+    L.clockDirty=false;
+  }
+  ctx.drawImage(L.clock,18,clockY-26,480,84);
+}
+/* Only the moving bits, per frame: blinking LIVE dot, pre-rendered
+   breaking pill sprites, and the ticker strip sliding at constant speed.
+   No text shaping happens per frame. */
 function drawDynamicOverlay(t,L,scale){
   var G=overlayGeom();
   ctx.textBaseline='middle';
@@ -623,11 +662,17 @@ function drawDynamicOverlay(t,L,scale){
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(58,53,10,0,7);ctx.fill();
   }
   if(breaking&&ui.headline){
-    var flash=Math.floor(t/500)%2===0;
-    ctx.fillStyle=flash?'#e8232a':'#a30d13';
-    roundRect(58,G.barY+14,236,44,9);ctx.fill();
-    ctx.fillStyle='#fff';ctx.font='800 29px "Hind Siliguri",sans-serif';ctx.textAlign='center';
-    ctx.fillText('ব্রেকিং নিউজ',58+118,G.barY+37);ctx.textAlign='left';
+    var flash=Math.floor(t/500)%2===0, pillKey=flash?'pillOn':'pillOff';
+    if(!L[pillKey]){
+      renderLayer(L,pillKey,scale,236,44,function(){
+        ctx.fillStyle=flash?'#e8232a':'#a30d13';
+        roundRect(0,0,236,44,9);ctx.fill();
+        ctx.fillStyle='#fff';ctx.font='800 29px "Hind Siliguri",sans-serif';
+        ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillText('ব্রেকিং নিউজ',118,23);ctx.textAlign='left';
+      });
+    }
+    ctx.drawImage(L[pillKey],58,G.barY+14,236,44);
   }
   if(!L.tickerStrip||L.tickerDirty){
     renderLayer(L,'tickerStrip',scale,ui.tickerWidth,G.tickerH,function(){
@@ -657,6 +702,7 @@ function drawScene(t,slot,scale,isExport){
     L.staticDirty=false;
   }
   ctx.drawImage(L.staticOv,0,0,W,H);
+  drawClock(L,scale);
   drawDynamicOverlay(t,L,scale);
 }
 function renderExportFrame(t){
@@ -674,32 +720,54 @@ function renderExportFrame(t){
    of stuttering, export renders at 30fps to match captureStream(30),
    and nothing draws while the tab is hidden or the stage is off-screen. */
 var lastPreviewDraw=0,lastExportDraw=0,lastClockSec=-1;
-var drawCostEMA=8,slowMode=false,slowSince=0;
+var drawCostEMA=6,slowMode=false,slowSince=0,rvfcPending=false;
+function isRecording(){
+  return (typeof recorder!=='undefined'&&recorder&&recorder.state==='recording');
+}
+function previewInterval(){
+  if(isRecording())return 66.7;  /* 15fps preview while exporting: encoder gets the headroom */
+  if(slowMode)return 41.7;       /* adaptive drop to a steady 24fps */
+  return 33.3;                   /* 30fps cap: matches video, halves the work vs 60Hz */
+}
+function drawPreview(t){
+  lastPreviewDraw=t;
+  var drawStart=performance.now();
+  ctx.setTransform(previewScale,0,0,previewScale,0,0);
+  drawScene(t,'preview',previewScale,false);
+  var cost=performance.now()-drawStart;
+  drawCostEMA=drawCostEMA*0.9+cost*0.1;
+  if(!slowMode&&drawCostEMA>10){slowMode=true;slowSince=t;}
+}
+/* Placed video: draw exactly when the browser presents a new video frame
+   (requestVideoFrameCallback), so no frame is drawn twice or missed.
+   Falls back to the capped rAF loop where rVFC is unavailable. */
+function ensureRvfc(){
+  if(rvfcPending||!fileVideo.requestVideoFrameCallback)return;
+  rvfcPending=true;
+  fileVideo.requestVideoFrameCallback(function(now){
+    rvfcPending=false;
+    if(document.hidden)return;
+    if(stageVisible&&now-lastPreviewDraw>=previewInterval()-1)drawPreview(now);
+    if(mode==='video'&&fileLoaded&&!fileVideo.paused)ensureRvfc();
+  });
+}
 function frame(t){
   requestAnimationFrame(frame);
   if(document.hidden){lastFrameT=t;return;}
   var rawDt=lastFrameT?t-lastFrameT:16.7;
   lastFrameT=t;
   var dt=(rawDt>250)?16.7:Math.min(100,rawDt);
-  tickerOffset+=dt*0.14; /* 140 logical px per second, as before */
+  tickerOffset+=dt*0.14; /* 140 logical px per second, constant speed */
   if(ui.tickerWidth>0)tickerOffset%=ui.tickerWidth;
   if(showClock){
     var sec=Math.floor(Date.now()/1000);
-    if(sec!==lastClockSec){lastClockSec=sec;invalidateStatic();}
+    if(sec!==lastClockSec){lastClockSec=sec;invalidateClock();}
   }
-  var recording=(typeof recorder!=='undefined'&&recorder&&recorder.state==='recording');
-  if(slowMode&&t-slowSince>5000){slowMode=false;drawCostEMA=8;}
-  var minInterval=(slowMode||recording)?33.3:0;
-  if(stageVisible&&t-lastPreviewDraw>=minInterval-1){
-    lastPreviewDraw=t;
-    var drawStart=performance.now();
-    ctx.setTransform(previewScale,0,0,previewScale,0,0);
-    drawScene(t,'preview',previewScale,false);
-    var cost=performance.now()-drawStart;
-    drawCostEMA=drawCostEMA*0.9+cost*0.1;
-    if(!slowMode&&drawCostEMA>11){slowMode=true;slowSince=t;}
-  }
-  if(recording&&t-lastExportDraw>=32){
+  if(slowMode&&t-slowSince>6000){slowMode=false;drawCostEMA=6;}
+  var useRvfc=(mode==='video'&&fileLoaded&&!fileVideo.paused&&!!fileVideo.requestVideoFrameCallback);
+  if(useRvfc)ensureRvfc();
+  else if(stageVisible&&t-lastPreviewDraw>=previewInterval()-1)drawPreview(t);
+  if(isRecording()&&t-lastExportDraw>=32){
     lastExportDraw=t;
     renderExportFrame(t);
   }
@@ -729,6 +797,8 @@ function setExportQuality(q){
 }
 $('qualityHdBtn').addEventListener('click',function(){setExportQuality('1080');});
 $('quality720Btn').addEventListener('click',function(){setExportQuality('720');});
+$('smoothBtn').addEventListener('click',function(){setPreviewMode('smooth');});
+$('clearBtn').addEventListener('click',function(){setPreviewMode('clear');});
 
 /* ---------- mode switch: camera / uploaded video ---------- */
 function setMode(next){
@@ -1161,7 +1231,7 @@ if('serviceWorker' in navigator){
        under assets/ (preview hosting), fall back to its default scope.
        On own hosting for Play Store (TWA), sw.js moves to the site root
        and the first registration covers everything. */
-    navigator.serviceWorker.register('sw.js').catch(function(){
+    navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){
       return navigator.serviceWorker.register('sw.js');
     }).catch(function(){/* offline shell unavailable here; app still runs */});
   });
