@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: velora-media-live
+    runtime: static
+    buildCommand: for f in icons-src/*.png.b64; do base64 -d "$f" > "$(basename "$f" .b64)"; done; ls -la *.png
+    staticPublishPath: .
