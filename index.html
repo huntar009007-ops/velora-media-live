@@ -10,6 +10,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Velora Media">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <title>Velora Media Live</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -112,11 +116,15 @@ textarea{min-height:96px;resize:vertical;line-height:1.55}
 .btn-play{flex:1 1 150px;background:linear-gradient(90deg,var(--violet),var(--pink));color:#fff;font-size:18px;padding:12px 16px}
 .btn-play:disabled,.btn-upload:disabled,.btn-export:disabled{opacity:.45;cursor:not-allowed}
 .file-name{color:#ff9fd2;font-weight:700;word-break:break-all;line-height:1.5}
-.time-line{display:flex;justify-content:space-between;color:var(--muted);font-weight:700;font-size:15px;margin-top:2px}
+.time-line{display:flex;justify-content:space-between;color:var(--ink);font-weight:800;font-size:19px;margin-top:2px}
+.duration-big{margin:12px 0 8px;padding:14px 16px;border:2px solid var(--pink);border-radius:14px;background:#2a0a2e;color:#fff;font-size:24px;font-weight:800;line-height:1.45;text-align:center}
+.duration-big[hidden],.position-big[hidden],.selected-len[hidden]{display:none}
+.position-big{margin:0 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#070312;color:#ff9fd2;font-size:22px;font-weight:800;text-align:center}
+.selected-len{margin:10px 0 0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#070312;color:#fff;font-size:17px;font-weight:700;line-height:1.55;text-align:center}
 input[type=range]{width:100%;min-height:44px;accent-color:var(--pink);cursor:pointer}
 .trim-grid{display:grid;grid-template-columns:1fr;gap:4px 16px}
 @media(min-width:620px){.trim-grid{grid-template-columns:1fr 1fr}}
-.trim-val{color:#ff9fd2;font-weight:800}
+.trim-val{color:#ff9fd2;font-weight:800;font-size:20px}
 .btn-export{width:100%;background:linear-gradient(180deg,#f03a41,#c11119);color:#fff;font-size:19px;padding:15px 16px;margin-top:14px}
 .btn-export.exporting{background:#fff;color:#c11119}
 .export-note{color:var(--muted);font-size:14.5px;line-height:1.6;margin:10px 0 0}
@@ -161,10 +169,6 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--pink);cursor:poi
 .dl-row .btn-dl{min-height:48px;font-size:16px;padding:10px 20px}
 footer{color:var(--muted);text-align:center;margin-top:26px;font-size:14px;line-height:1.6}
 </style>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 </head>
 <body>
 <div class="wrap">
@@ -214,6 +218,8 @@ footer{color:var(--muted);text-align:center;margin-top:26px;font-size:14px;line-
         <h2>ভিডিও এডিট</h2>
         <p class="hint" id="fileHint">আগে উপরের “ফোন থেকে ভিডিও বসাও” বাটনে চাপ দিয়ে গ্যালারি থেকে ভিডিও বেছে নাও। ভিডিওটা এই ফোনেই থাকবে, কোথাও আপলোড হবে না।</p>
         <p class="file-name" id="fileName"></p>
+        <p class="duration-big" id="durationBig" hidden></p>
+        <p class="position-big" id="positionBig" hidden>চলছে: ০:০০ / ০:০০</p>
         <div class="ctrl-row">
           <button class="btn-play" id="playBtn" type="button" disabled>▶ চালাও</button>
           <button class="btn-ghost" id="muteBtn" type="button" disabled>আওয়াজ: চালু</button>
@@ -232,6 +238,7 @@ footer{color:var(--muted);text-align:center;margin-top:26px;font-size:14px;line-
             <input type="range" id="trimEnd" min="0" max="0" value="0" step="0.1" disabled>
           </div>
         </div>
+        <p class="selected-len" id="selectedLen" hidden></p>
         <div class="ctrl-row">
           <button class="btn-ghost" id="setStartBtn" type="button" disabled>এখান থেকে শুরু ধরো</button>
           <button class="btn-ghost" id="setEndBtn" type="button" disabled>এখানে শেষ ধরো</button>
@@ -869,8 +876,24 @@ function setVideoControlsEnabled(on){
     .forEach(function(id){$(id).disabled=!on;});
 }
 function syncTrimLabels(){
-  $('trimStartVal').textContent=fmtTime(trimStartSec()*1000);
-  $('trimEndVal').textContent=fmtTime(trimEndSec()*1000);
+  var s=trimStartSec(),e=trimEndSec();
+  $('trimStartVal').textContent=fmtTime(s*1000);
+  $('trimEndVal').textContent=fmtTime(e*1000);
+  var el=$('selectedLen');
+  if(fileLoaded&&e>s){
+    el.hidden=false;
+    el.textContent='বেছে নেওয়া অংশ: '+fmtDurationWords(e-s)+' ('+fmtTime(s*1000)+' থেকে '+fmtTime(e*1000)+') — এই অংশটাই বানানো হবে।';
+  }else el.hidden=true;
+}
+function updatePositionUI(){
+  var dur=fileVideo.duration;
+  if(!isFinite(dur)||dur<=0)return;
+  var cur=fileVideo.currentTime||0;
+  $('curTime').textContent=fmtTime(cur*1000);
+  $('durTime').textContent=fmtTime(dur*1000);
+  var pb=$('positionBig');
+  pb.hidden=false;
+  pb.textContent='চলছে: '+fmtTime(cur*1000)+' / '+fmtTime(dur*1000);
 }
 $('uploadBtn').addEventListener('click',function(){$('fileInput').click();});
 $('fileInput').addEventListener('change',function(){
@@ -889,6 +912,9 @@ $('fileInput').addEventListener('change',function(){
   fileUrl=URL.createObjectURL(f);
   fileLoaded=false;setVideoControlsEnabled(false);
   $('fileName').textContent=f.name;
+  $('durationBig').hidden=true;$('durationBig').textContent='';
+  $('positionBig').hidden=true;$('selectedLen').hidden=true;
+  $('curTime').textContent=fmtTime(0);$('durTime').textContent=fmtTime(0);
   $('fileHint').textContent='ভিডিওটা লোড হচ্ছে…';
   $('exportStatus').textContent='';
   fileVideo.src=fileUrl;
@@ -902,14 +928,19 @@ function initFileVideo(dur){
   $('trimStart').max=dur;$('trimEnd').max=dur;
   $('trimStart').value=0;$('trimEnd').value=dur; /* default: full video */
   $('durTime').textContent=fmtTime(dur*1000);
+  var db=$('durationBig');
+  db.hidden=false;
+  db.textContent='ভিডিওর দৈর্ঘ্য: '+fmtDurationWords(dur)+' ('+fmtTime(dur*1000)+')';
+  $('curTime').textContent=fmtTime(0);
+  updatePositionUI();
   syncTrimLabels();
   setVideoControlsEnabled(true);
-  $('fileHint').textContent='ভিডিও বসে গেছে — দৈর্ঘ্য '+fmtTime(dur*1000)+'। চালিয়ে দেখো, দরকার হলে শুরু–শেষ কেটে নাও, হেডলাইন বদলাও, তারপর “এডিট করা ভিডিও বানাও” চাপো।'
+  $('fileHint').textContent='ভিডিও বসে গেছে — ভিডিওর দৈর্ঘ্য: '+fmtDurationWords(dur)+' ('+fmtTime(dur*1000)+')। চালিয়ে দেখো, দরকার হলে শুরু–শেষ কেটে নাও, হেডলাইন বদলাও, তারপর “এডিট করা ভিডিও বানাও” চাপো।'
     +((fileVideo.videoWidth>1920||dur>300||fileSizeMB>200)?' এই ভিডিওটা বড়/ভারী — কেটে ছোট অংশ (২ মিনিটের কম) বানালে ফোনে আটকাবে না।':'');
-  statusEl.innerHTML='<strong>তোমার ভিডিও টিভির ফ্রেমে বসে গেছে!</strong> লোগো, ব্রেকিং নিউজ, হেডলাইন আর স্ক্রলিং খবর ভিডিওর উপরেই আছে। পাশের বাক্স থেকে লেখা বদলালেই সাথে সাথে বদলে যাবে।';
+  statusEl.innerHTML='<strong>তোমার ভিডিও টিভির ফ্রেমে বসে গেছে!</strong> ভিডিওর দৈর্ঘ্য: '+fmtDurationWords(dur)+' ('+fmtTime(dur*1000)+')। লোগো, ব্রেকিং নিউজ, হেডলাইন আর স্ক্রলিং খবর ভিডিওর উপরেই আছে। পাশের বাক্স থেকে লেখা বদলালেই সাথে সাথে বদলে যাবে।';
   try{fileVideo.currentTime=0;}catch(e){}
   fileVideo.play().catch(function(){
-    $('fileHint').textContent='ভিডিও বসে গেছে — দৈর্ঘ্য '+fmtTime(dur*1000)+'। “▶ চালাও” বাটনে চাপ দিলে চলবে।';
+    $('fileHint').textContent='ভিডিও বসে গেছে — ভিডিওর দৈর্ঘ্য: '+fmtDurationWords(dur)+' ('+fmtTime(dur*1000)+')। “▶ চালাও” বাটনে চাপ দিলে চলবে।';
   });
 }
 fileVideo.addEventListener('loadedmetadata',function(){
@@ -946,11 +977,14 @@ fileVideo.addEventListener('loadedmetadata',function(){
 fileVideo.addEventListener('error',function(){
   if(!fileUrl)return;
   fileLoaded=false;setVideoControlsEnabled(false);
+  $('durationBig').hidden=true;$('positionBig').hidden=true;$('selectedLen').hidden=true;
   $('fileHint').textContent='এই ভিডিওটা এই ব্রাউজারে চালানো যাচ্ছে না। ফোনে তোলা MP4 ভিডিও হলে সাধারণত চলে — অন্য একটা ভিডিও দিয়ে চেষ্টা করো, অথবা Chrome ব্রাউজারে পেজটা খোলো।';
   statusEl.innerHTML='<strong>ভিডিওটা চালানো যায়নি।</strong> অন্য ভিডিও বেছে নাও।';
 });
 fileVideo.addEventListener('play',function(){$('playBtn').textContent='❚❚ থামাও';});
 fileVideo.addEventListener('pause',function(){$('playBtn').textContent='▶ চালাও';});
+fileVideo.addEventListener('timeupdate',updatePositionUI);
+fileVideo.addEventListener('seeked',updatePositionUI);
 fileVideo.addEventListener('ended',function(){
   if(exporting){
     /* 'ended' can fire early (seek not finished, metadata wrong).
@@ -1029,13 +1063,13 @@ function tickVideoUI(t){
   if(t&&t-lastUiUpdate<200)return; /* seek bar / time / progress at 5Hz */
   lastUiUpdate=t||0;
   if(!scrubbing)$('seekBar').value=Math.round((cur/dur)*1000);
-  $('curTime').textContent=fmtTime(cur*1000);
+  updatePositionUI();
   if(exporting){
     var total=Math.max(0.1,exportEndPos-exportStartPos);
     var doneSec=Math.min(total,Math.max(0,cur-exportStartPos));
     var pct=Math.min(100,Math.max(0,Math.round((doneSec/total)*100)));
     $('exportProgressBar').style.width=pct+'%';
-    $('exportStatus').textContent='ভিডিও বানানো হচ্ছে… '+bn(pct)+'% ('+fmtTime(doneSec*1000)+' / '+fmtTime(total*1000)+') — প্রিভিউ থেমে থাকবে, এটা স্বাভাবিক। পেজটা সামনে খোলা রাখো।';
+    $('exportStatus').textContent='ভিডিও বানানো হচ্ছে… '+bn(pct)+'% — হয়েছে '+bn(Math.floor(doneSec))+' সেকেন্ড / মোট '+bn(Math.round(total))+' সেকেন্ড ('+fmtTime(doneSec*1000)+' / '+fmtTime(total*1000)+')। প্রিভিউ থেমে থাকবে, এটা স্বাভাবিক। পেজটা সামনে খোলা রাখো।';
   }
 }
 
@@ -1103,7 +1137,15 @@ function pickMime(){
   for(var i=0;i<types.length;i++){try{if(MediaRecorder.isTypeSupported(types[i]))return types[i];}catch(e){}}
   return '';
 }
-function fmtTime(ms){var s=Math.floor(ms/1000);return bn(Math.floor(s/60))+':'+bn(('0'+(s%60)).slice(-2));}
+function fmtTime(ms){var s=Math.floor(ms/1000);var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=('0'+(s%60)).slice(-2);return h>0?bn(h)+':'+bn(('0'+m).slice(-2))+':'+bn(ss):bn(m)+':'+bn(ss);}
+function fmtDurationWords(sec){
+  var s=Math.max(0,Math.round(sec||0));
+  var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=s%60;
+  if(h>0)return bn(h)+' ঘণ্টা '+bn(m)+' মিনিট '+bn(ss)+' সেকেন্ড';
+  if(m>0&&ss>0)return bn(m)+' মিনিট '+bn(ss)+' সেকেন্ড';
+  if(m>0)return bn(m)+' মিনিট';
+  return bn(ss)+' সেকেন্ড';
+}
 function canRecord(){
   return typeof MediaRecorder!=='undefined'&&!!exportCanvas.captureStream;
 }
@@ -1213,7 +1255,7 @@ function beginRecord(audioTracks,kind){
       $('playTitle').textContent='তোমার এডিট করা ভিডিও তৈরি';
       $('playText').textContent='ভিডিওটা চালিয়ে দেখো — Velora Media-র লোগো, হেডলাইন আর নিচের স্ক্রলিং খবর ভিডিওর ভেতরেই বসে গেছে। “গ্যালারিতে সেভ করো” চাপলে শেয়ার মেনু থেকে Gallery/Photos-এ সেভ হবে, “Facebook-এ পাঠাও” চাপলে সরাসরি পেজে পোস্ট করা যাবে।';
       $('exportProgress').hidden=false;$('exportProgressBar').style.width='100%';
-      $('exportStatus').textContent='হয়ে গেছে! ভিডিওটা '+(exportQuality==='1080'?'HD 1080p (1920×1080)':'720p (1280×720)')+' '+ext.toUpperCase()+', দৈর্ঘ্য '+fmtTime(wantSec*1000)+', ফাইলের সাইজ প্রায় '+sizeMB+' MB — নিচে চালিয়ে দেখে গ্যালারিতে সেভ করো।'+shortWarn+fmtNote;
+      $('exportStatus').textContent='হয়ে গেছে! ভিডিওটা '+(exportQuality==='1080'?'HD 1080p (1920×1080)':'720p (1280×720)')+' '+ext.toUpperCase()+', দৈর্ঘ্য '+fmtDurationWords(wantSec)+' ('+fmtTime(wantSec*1000)+'), ফাইলের সাইজ প্রায় '+sizeMB+' MB — নিচে চালিয়ে দেখে গ্যালারিতে সেভ করো।'+shortWarn+fmtNote;
     }else{
       $('playTitle').textContent='তোমার টেস্ট ভিডিও তৈরি';
       $('playText').textContent='ভিডিওটা চালিয়ে দেখো — Velora Media-র লোগো, ব্রেকিং নিউজ আর নিচের স্ক্রলিং খবর দেখা যাচ্ছে তো? দেখা গেলে টেস্ট সফল। “গ্যালারিতে সেভ করো” অথবা “Facebook-এ পাঠাও” বাটন ব্যবহার করো।'+fmtNote;
@@ -1323,7 +1365,7 @@ $('exportBtn').addEventListener('click',function(){
   try{fileVideo.playbackRate=1;}catch(e){}
   exporting=true;
   setExportUi(true);
-  $('exportStatus').textContent='শুরু হচ্ছে… বানানোর সময় প্রিভিউ থেমে থাকবে, শতকরা (%) দেখে বুঝবে কতটুকু হলো।'
+  $('exportStatus').textContent='শুরু হচ্ছে… মোট '+bn(Math.round(exportEndPos-exportStartPos))+' সেকেন্ডের ('+fmtTime((exportEndPos-exportStartPos)*1000)+') ভিডিও বানানো হবে। বানানোর সময় প্রিভিউ থেমে থাকবে, শতকরা (%) আর সেকেন্ড দেখে বুঝবে কতটুকু হলো।'
     +(audio.length?' আওয়াজসহ বানানো হচ্ছে, তাই ভিডিওর আওয়াজ শোনা যাবে।':' (এই ব্রাউজারে ভিডিওর আওয়াজ ধরা যাচ্ছে না, তাই তৈরি ভিডিওতে আওয়াজ থাকবে না।)');
   if(navigator.wakeLock&&navigator.wakeLock.request){
     navigator.wakeLock.request('screen').then(function(wl){wakeLock=wl;}).catch(function(){});
