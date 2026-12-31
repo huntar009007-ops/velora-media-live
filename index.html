@@ -67,7 +67,7 @@ canvas{display:block;width:100%;aspect-ratio:16/9;background:#030208}
 .panel h2{margin:0 0 4px;font-size:21px;font-family:"Baloo Da 2","Hind Siliguri",sans-serif}
 .panel .hint{color:var(--muted);margin:0 0 12px;font-size:14.5px;line-height:1.55}
 label{display:block;font-weight:600;margin:12px 0 6px}
-input[type=text],textarea{width:100%;background:#070312;color:var(--ink);border:1px solid var(--line);border-radius:12px;
+input[type=text],input[type=password],textarea{width:100%;background:#070312;color:var(--ink);border:1px solid var(--line);border-radius:12px;
   padding:13px 14px;min-height:54px;font-size:16px}
 textarea{min-height:96px;resize:vertical;line-height:1.55}
 .toggle-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
@@ -115,6 +115,22 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--pink);cursor:poi
 .install p{color:#d8c8f5;line-height:1.65;margin:8px 0}
 .install .warn{background:#2e0a24;border:1px solid #8a2a72;color:#ffd3ec;border-radius:12px;padding:12px 14px;line-height:1.6;margin-top:12px}
 .install-status{color:#ff9fd2;font-weight:700;line-height:1.6}
+.fb .big-steps{display:grid;gap:12px;margin:14px 0}
+.fb .big-step{background:rgba(255,255,255,.045);border:1px solid #4a2478;border-radius:14px;padding:14px}
+.fb .big-step h3{margin:0 0 8px;font-size:19px;display:flex;gap:10px;align-items:center}
+.fb .big-step h3 .n{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--pink));color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 12px rgba(255,46,166,.45)}
+.fb .big-step p{margin:6px 0}
+.btn-fb{display:flex;align-items:center;justify-content:center;min-height:58px;padding:13px 18px;border-radius:14px;
+  background:linear-gradient(90deg,#1877f2,#7b2ff7);color:#fff;font-weight:800;font-size:18px;text-decoration:none;text-align:center;margin-top:10px}
+.btn-live-export{width:100%;background:linear-gradient(180deg,#f03a41,#c11119);color:#fff;font-size:19px;padding:15px 16px;margin-top:10px}
+.key-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.key-row input{flex:1 1 180px;width:auto}
+.key-row .btn-ghost{flex:0 1 auto}
+.rtmp-box{background:#070312;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.rtmp-box code{display:block;color:#ff9fd2;font-size:15px;word-break:break-all;line-height:1.6;font-family:ui-monospace,Menlo,Consolas,monospace}
+.copy-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:420px){.copy-row{grid-template-columns:1fr}}
+.key-status{color:#ff9fd2;font-weight:700;line-height:1.6;min-height:24px;margin:8px 0 0}
 footer{color:var(--muted);text-align:center;margin-top:26px;font-size:14px;line-height:1.6}
 </style>
 </head>
@@ -235,16 +251,48 @@ footer{color:var(--muted);text-align:center;margin-top:26px;font-size:14px;line-
         <input type="text" id="adLine" value="আপনার দোকানের বিজ্ঞাপন এখানে চলবে — Velora Media-র স্পনসর হোন" maxlength="120">
       </section>
 
-      <section class="panel fb" aria-label="Facebook Live সেটআপ">
-        <h2>Facebook Live-এ কীভাবে যাবে?</h2>
-        <p>সত্যি কথাটা আগে জানো: <strong>ব্রাউজার থেকে সরাসরি Facebook-এ লাইভ পাঠানো যায় না।</strong> Facebook লাইভ নেয় একটা বিশেষ পদ্ধতিতে (RTMP), যেটা ব্রাউজার একা করতে পারে না। তাই এই পেজটা ভুয়া “লাইভ শুরু” বাটন দেখায় না।</p>
-        <p>এই প্রিভিউতে যা প্রমাণ হবে: ক্যামেরার ভিডিওর ভেতরেই টিভির মতো লোগো, হেডলাইন আর স্ক্রলিং খবর বসে। এই তৈরি ভিডিওটাই পরে Velora Media পেজে লাইভ পাঠানো হবে।</p>
-        <ol>
-          <li>প্রথমে এই পেজে ক্যামেরা চালু করে টেস্ট ভিডিও রেকর্ড করে দেখো। বসানো ভিডিও এডিট করলে “এডিট করা ভিডিও বানাও” দিয়ে ডাউনলোড করে সেই ভিডিওটা সরাসরি Page-এ পোস্টও করতে পারবে।</li>
-          <li>টেস্ট ঠিক হলে পরের ধাপে লাইভ পাঠানোর ব্যবস্থা (স্ট্রিমিং অ্যাপ / সার্ভার) জোড়া হবে।</li>
-          <li>তখন Facebook Page-এর Live সেটিংস থেকে <strong>Stream Key</strong> নিয়ে তুমি নিজে সেখানে বসাবে।</li>
-        </ol>
-        <div class="warn"><strong>Stream Key কখনো চ্যাটে পাঠাবে না, কাউকে দেখাবেও না।</strong> এটা তোমার Page-এর চাবির মতো — যার হাতে যাবে, সে তোমার Page-এ লাইভ করতে পারবে। এই পেজে কোনো Stream Key নেওয়া হয় না, কোথাও পাঠানোও হয় না।</div>
+      <section class="panel fb" aria-label="Facebook পেজে লাইভ">
+        <h2>Facebook পেজে লাইভ</h2>
+        <p>অ্যাপের ভিতর থেকেই লাইভের সব ব্যবস্থা — নিচের ৩টা ধাপ পরপর করলেই তোমার <strong>Velora Media</strong> পেজে খবরের মতো লাইভ যাবে।</p>
+
+        <div class="big-steps">
+          <div class="big-step">
+            <h3><span class="n">১</span>Stream Key নাও</h3>
+            <p>নিচের বাটনে চাপ দিলে Facebook Live Producer খুলবে। সেখানে তোমার <strong>Velora Media পেজ</strong> বেছে নিয়ে “Create live video” → “Use stream key” দিলেই <strong>Stream Key</strong> দেখাবে — সেটা কপি করো।</p>
+            <a class="btn-fb" href="https://www.facebook.com/live/producer" target="_blank" rel="noopener noreferrer">Facebook Live Producer খোলো</a>
+          </div>
+
+          <div class="big-step">
+            <h3><span class="n">২</span>Stream Key এখানে বসাও</h3>
+            <p>কপি করা কী-টা এই ঘরে বসাও। কী-টা <strong>শুধু এই পেজেই থাকে, কোথাও পাঠানো হয় না</strong> — পেজ বন্ধ করলেই মুছে যাবে, তাই পরের বার আবার বসাতে হবে। এটা নিরাপত্তার জন্য।</p>
+            <label for="streamKey">তোমার পেজের Stream Key</label>
+            <div class="key-row">
+              <input type="password" id="streamKey" placeholder="এখানে Stream Key বসাও" autocomplete="off" autocapitalize="off" spellcheck="false">
+              <button class="btn-ghost" id="keyShowBtn" type="button">দেখাও</button>
+              <button class="btn-ghost" id="keyDeleteBtn" type="button">মুছে ফেলো</button>
+            </div>
+            <p class="key-status" id="keyStatus" role="status"></p>
+            <div class="rtmp-box">
+              <span>লাইভ পাঠানোর ঠিকানা (RTMP URL):</span>
+              <code id="rtmpUrl">rtmps://live-api-s.facebook.com:443/rtmp/</code>
+            </div>
+            <div class="copy-row">
+              <button class="btn-ghost" id="copyRtmpBtn" type="button">RTMP ঠিকানা কপি করো</button>
+              <button class="btn-ghost" id="copyKeyBtn" type="button">Stream Key কপি করো</button>
+            </div>
+          </div>
+
+          <div class="big-step">
+            <h3><span class="n">৩</span>লাইভ শুরু করো</h3>
+            <p><strong>সত্যি কথাটা জেনে রাখো:</strong> ব্রাউজারের এই অ্যাপ একা Facebook-এ লাইভ পাঠাতে পারে না — Facebook লাইভ নেয় RTMP পদ্ধতিতে, যেটা ব্রাউজার করতে পারে না। তাই ভুয়া “লাইভ শুরু” বাটন এখানে নেই।</p>
+            <p><strong>উপায় ১ — স্ট্রিমিং অ্যাপ দিয়ে সরাসরি লাইভ:</strong> Play Store থেকে <strong>Streamlabs</strong> অথবা <strong>PRISM Live</strong> অ্যাপ নামাও। ওই অ্যাপে কাস্টম RTMP বেছে নিয়ে উপরের <strong>RTMP ঠিকানা</strong> আর তোমার <strong>Stream Key</strong> বসাও (দুটো কপি বাটন উপরে আছে), তারপর “Go Live” চাপো — লাইভ সরাসরি তোমার পেজে দেখাবে। ওই অ্যাপের ভিতরে Velora-র লোগো ছবি আর হেডলাইন লেখা বসিয়ে নিলে টিভির লুকটাও আসবে; এই অ্যাপের স্ক্রলিং টিকারটা ওখানে নিজে থেকে যাবে না।</p>
+            <p><strong>উপায় ২ — এখানে ভিডিও বানিয়ে আপলোড:</strong> এই অ্যাপে ক্যামেরা/ভিডিওতে পুরো টিভি লুক (লোগো, ব্রেকিং নিউজ, স্ক্রলিং খবর) বসিয়ে ভিডিওটা বানিয়ে ডাউনলোড করো, তারপর পেজে পোস্ট করো। পুরো নিউজ লুকটা হুবহু থাকবে।</p>
+            <button class="btn-live-export" id="liveExportBtn" type="button">লাইভের জন্য তৈরি ভিডিও বানাও</button>
+            <p class="hint" style="margin-top:8px">এই বাটনটা তোমাকে ভিডিও বসানোর জায়গায় নিয়ে যাবে — ভিডিও বসানো থাকলে সরাসরি HD ভিডিও বানানো শুরু হবে।</p>
+          </div>
+        </div>
+
+        <div class="warn"><strong>Stream Key কখনো চ্যাটে পাঠাবে না, কাউকে দেখাবেও না।</strong> এটা তোমার পেজের চাবির মতো — যার হাতে যাবে, সে তোমার পেজে লাইভ করতে পারবে। কেউ পেয়ে গেছে মনে হলে Live Producer থেকে কী-টা রিসেট করে নতুন কী নাও।</div>
       </section>
 
       <section class="panel install" aria-label="অ্যাপ ইনস্টল">
@@ -890,6 +938,58 @@ $('exportBtn').addEventListener('click',function(){
     setTimeout(go,1200); /* fallback if seeked never fires */
   }
 });
+
+/* ---------- Facebook Live panel: Stream Key (this page only, never sent) ---------- */
+var keyInput=$('streamKey'), keyStatus=$('keyStatus');
+function keyValue(){return keyInput.value.trim();}
+keyInput.addEventListener('input',function(){
+  keyStatus.textContent=keyValue()
+    ? 'Stream Key বসানো আছে ✓ — এবার ধাপ ৩-এ যাও: স্ট্রিমিং অ্যাপে RTMP ঠিকানা আর এই কী বসালেই পেজে লাইভ যাবে।'
+    : '';
+});
+$('keyShowBtn').addEventListener('click',function(){
+  var show=keyInput.type==='password';
+  keyInput.type=show?'text':'password';
+  $('keyShowBtn').textContent=show?'লুকাও':'দেখাও';
+  if(show)keyStatus.textContent='কী-টা দেখা যাচ্ছে — আশেপাশে কেউ থাকলে “লুকাও” চাপো।';
+});
+$('keyDeleteBtn').addEventListener('click',function(){
+  keyInput.value='';keyInput.type='password';$('keyShowBtn').textContent='দেখাও';
+  keyStatus.textContent='Stream Key মুছে ফেলা হয়েছে।';
+});
+function copyText(text,okMsg){
+  function done(){keyStatus.textContent=okMsg;}
+  function fallback(){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done();}
+    catch(e){keyStatus.textContent='কপি করা যায়নি — লেখাটা নিজে সিলেক্ট করে কপি করো।';}
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  else fallback();
+}
+$('copyRtmpBtn').addEventListener('click',function(){
+  copyText($('rtmpUrl').textContent.trim(),'RTMP ঠিকানা কপি হয়েছে ✓ — স্ট্রিমিং অ্যাপের সার্ভার/URL ঘরে বসাও।');
+});
+$('copyKeyBtn').addEventListener('click',function(){
+  if(!keyValue()){keyStatus.textContent='আগে উপরের ঘরে Stream Key বসাও, তারপর কপি করো।';keyInput.focus();return;}
+  copyText(keyValue(),'Stream Key কপি হয়েছে ✓ — স্ট্রিমিং অ্যাপের Stream Key ঘরে বসাও, কাউকে পাঠিও না।');
+});
+/* shortcut: jump to the existing edited-video export */
+$('liveExportBtn').addEventListener('click',function(){
+  if(exporting){$('videoControls').scrollIntoView({behavior:'smooth',block:'start'});return;}
+  if(mode!=='video')setMode('video');
+  $('videoControls').scrollIntoView({behavior:'smooth',block:'start'});
+  if(fileLoaded){$('exportBtn').click();}
+  else{
+    $('fileHint').textContent='লাইভের জন্য তৈরি ভিডিও বানাতে আগে গ্যালারি থেকে ভিডিওটা বসাও — তারপর হেডলাইন ঠিক করে “এডিট করা ভিডিও বানাও” চাপলেই HD ভিডিও তৈরি হবে।';
+    $('uploadBtn').click();
+  }
+});
+
 })();
 </script>
 <script>
